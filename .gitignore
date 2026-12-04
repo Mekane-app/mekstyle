@@ -1,0 +1,5 @@
+*.safetensors
+*.ckpt
+*.pt
+output/
+__pycache__/
