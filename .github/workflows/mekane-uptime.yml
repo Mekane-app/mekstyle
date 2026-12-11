@@ -1,0 +1,29 @@
+# External uptime check for mekane.app.
+# GitHub only triggers the check; the Vercel function (project mekane-uptime, team g42-team)
+# probes https://mekane.app/v1/health and sends the Telegram alert.
+name: mekane-uptime
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: mekane-uptime
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Run the check on Vercel
+        env:
+          CRON_SECRET: ${{ secrets.MEKANE_UPTIME_CRON_SECRET }}
+        run: |
+          auth=()
+          if [ -n "$CRON_SECRET" ]; then auth=(-H "Authorization: Bearer $CRON_SECRET"); fi
+          curl -fsS --max-time 100 --retry 2 --retry-delay 10 "${auth[@]}" https://mekane-uptime.vercel.app/api/check
+          echo
